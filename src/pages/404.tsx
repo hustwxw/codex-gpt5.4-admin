@@ -1,17 +1,22 @@
-import { Button, Result } from 'antd';
 import { history } from '@umijs/max';
+import { Button, Result } from 'antd';
+import { useAppIntl } from '@/locales';
 
-const NotFoundPage = () => (
-  <Result
-    status="404"
-    title="404"
-    subTitle="页面不存在或路由尚未接入。"
-    extra={
-      <Button type="primary" onClick={() => history.push('/dashboard')}>
-        返回首页
-      </Button>
-    }
-  />
-);
+const NotFoundPage = () => {
+  const { t } = useAppIntl();
+
+  return (
+    <Result
+      status="404"
+      title="404"
+      subTitle={t('page.notFound.subtitle')}
+      extra={
+        <Button type="primary" onClick={() => history.push('/dashboard')}>
+          {t('common.actions.backHome')}
+        </Button>
+      }
+    />
+  );
+};
 
 export default NotFoundPage;

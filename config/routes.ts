@@ -18,7 +18,7 @@ const collectPageRoutes = (nodes: AppRouteMeta[]): UmiRoute[] =>
             path: node.path,
             component: node.component,
             access: node.access,
-            name: node.title,
+            name: node.key,
           },
         ]
       : [];
@@ -34,7 +34,7 @@ const collectRedirectRoutes = (nodes: AppRouteMeta[]): UmiRoute[] =>
             path: node.path,
             redirect: node.redirect,
             access: node.access,
-            name: node.title,
+            name: node.key,
           },
         ]
       : [];

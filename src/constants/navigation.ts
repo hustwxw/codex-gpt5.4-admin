@@ -8,7 +8,7 @@ export type AppIconKey =
 export interface AppRouteMeta {
   key: string;
   path: string;
-  title: string;
+  titleKey: string;
   icon?: AppIconKey;
   component?: string;
   access?: string;
@@ -22,7 +22,7 @@ const navigationTree: AppRouteMeta[] = [
   {
     key: 'dashboard',
     path: '/dashboard',
-    title: '工作台',
+    titleKey: 'menu.dashboard',
     icon: 'DashboardOutlined',
     component: '@/pages/Dashboard',
     tabClosable: false,
@@ -30,7 +30,7 @@ const navigationTree: AppRouteMeta[] = [
   {
     key: 'system',
     path: '/system',
-    title: '系统管理',
+    titleKey: 'menu.system',
     icon: 'SettingOutlined',
     access: 'canViewSystem',
     redirect: '/system/user',
@@ -38,7 +38,7 @@ const navigationTree: AppRouteMeta[] = [
       {
         key: 'system-user',
         path: '/system/user',
-        title: '用户管理',
+        titleKey: 'menu.system.user',
         icon: 'TeamOutlined',
         component: '@/pages/System/User',
         access: 'canViewUser',
@@ -46,7 +46,7 @@ const navigationTree: AppRouteMeta[] = [
       {
         key: 'system-role',
         path: '/system/role',
-        title: '角色管理',
+        titleKey: 'menu.system.role',
         icon: 'SafetyCertificateOutlined',
         component: '@/pages/System/Role',
         access: 'canViewRole',
@@ -56,7 +56,7 @@ const navigationTree: AppRouteMeta[] = [
   {
     key: 'profile',
     path: '/profile',
-    title: '个人中心',
+    titleKey: 'menu.profile',
     icon: 'UserOutlined',
     component: '@/pages/Profile',
   },

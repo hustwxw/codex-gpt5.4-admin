@@ -1,6 +1,8 @@
+import type { ReactNode } from 'react';
 import type { RequestConfig } from '@umijs/max';
 import { history } from '@umijs/max';
 import { clearCurrentUser, clearToken, getCurrentUser, getToken } from '@/services/auth';
+import { AppLocaleProvider } from '@/locales';
 
 export async function getInitialState() {
   const token = getToken();
@@ -12,6 +14,10 @@ export async function getInitialState() {
       appName: 'Frame Admin',
     },
   };
+}
+
+export function rootContainer(container: ReactNode) {
+  return <AppLocaleProvider>{container}</AppLocaleProvider>;
 }
 
 export const request: RequestConfig = {

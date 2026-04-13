@@ -1,8 +1,10 @@
-import { Avatar, Card, Descriptions, Space, Tag, Typography } from 'antd';
 import { useModel } from '@umijs/max';
+import { Avatar, Card, Descriptions, Space, Tag, Typography } from 'antd';
+import { useAppIntl } from '@/locales';
 
 const ProfilePage = () => {
   const { initialState } = useModel('@@initialState');
+  const { t } = useAppIntl();
   const currentUser = initialState?.currentUser;
 
   return (
@@ -16,19 +18,19 @@ const ProfilePage = () => {
             {currentUser?.name}
           </Typography.Title>
           <Typography.Paragraph style={{ color: 'rgba(15, 23, 42, 0.64)' }}>
-            这里是个人中心占位页，适合接入账号设置、偏好设置、密码修改等业务模块。
+            {t('page.profile.desc')}
           </Typography.Paragraph>
           <Descriptions column={1} size="small">
-            <Descriptions.Item label="角色">
+            <Descriptions.Item label={t('common.fields.role')}>
               <Space wrap>
                 {currentUser?.roles?.map((role) => (
                   <Tag key={role} color="gold">
-                    {role}
+                    {t(`page.users.role.${role}`)}
                   </Tag>
                 ))}
               </Space>
             </Descriptions.Item>
-            <Descriptions.Item label="权限点">
+            <Descriptions.Item label={t('common.fields.permissions')}>
               <Space wrap>
                 {currentUser?.permissions?.map((permission) => (
                   <Tag key={permission} color="blue">

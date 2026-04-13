@@ -2,7 +2,7 @@ import { routeMetaMap } from '@/utils/navigation';
 
 export interface TabPane {
   key: string;
-  title: string;
+  titleKey: string;
   closable: boolean;
 }
 
@@ -18,7 +18,7 @@ const createDefaultState = (): TabsState => ({
   items: [
     {
       key: '/dashboard',
-      title: '工作台',
+      titleKey: 'menu.dashboard',
       closable: false,
     },
   ],
@@ -36,13 +36,20 @@ const getPersistedState = (): TabsState => {
   }
 
   try {
-    const parsed = JSON.parse(raw) as TabsState;
+    const parsed = JSON.parse(raw) as Partial<TabsState>;
 
-    if (!parsed.items?.length) {
+    if (!parsed.items?.length || typeof parsed.activeKey !== 'string') {
       return createDefaultState();
     }
 
-    return parsed;
+    return {
+      activeKey: parsed.activeKey,
+      items: parsed.items.map((item) => ({
+        key: item.key ?? '/dashboard',
+        titleKey: item.titleKey ?? routeMetaMap.get(item.key ?? '')?.titleKey ?? 'menu.dashboard',
+        closable: item.closable ?? item.key !== '/dashboard',
+      })),
+    };
   } catch {
     return createDefaultState();
   }
@@ -64,7 +71,7 @@ const model = {
       if (!existed) {
         state.items.push({
           key: payload.path,
-          title: route.title,
+          titleKey: route.titleKey,
           closable: route.tabClosable !== false,
         });
       }

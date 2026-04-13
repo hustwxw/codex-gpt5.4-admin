@@ -1,0 +1,26 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.searchCard,
+.tableCard {
+  border-radius: 24px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.tableCard :global(.ant-table-wrapper) {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .toolbar {
+    justify-content: flex-start;
+  }
+}

@@ -1,6 +1,8 @@
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
 import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd';
 import { useState } from 'react';
+import LocaleSwitch from '@/components/LocaleSwitch';
+import { useAppIntl } from '@/locales';
 import { login } from '@/services/auth';
 import styles from './index.module.less';
 
@@ -11,6 +13,7 @@ interface LoginFormValues {
 
 const LoginPage = () => {
   const [loading, setLoading] = useState(false);
+  const { t } = useAppIntl();
 
   const handleFinish = async (values: LoginFormValues) => {
     setLoading(true);
@@ -27,20 +30,22 @@ const LoginPage = () => {
 
   return (
     <div className={styles.page}>
+      <div className={styles.toolbar}>
+        <LocaleSwitch />
+      </div>
+
       <div className={styles.hero}>
         <div className={styles.heroPanel}>
           <Typography.Title className={styles.heroTitle}>Frame Admin</Typography.Title>
-          <Typography.Paragraph className={styles.heroDesc}>
-            一个直接面向业务接入的后台管理骨架，默认支持多标签页、菜单权限、请求拦截和 dva 状态层。
-          </Typography.Paragraph>
-          <Alert type="info" showIcon title="演示账号" description="admin / 任意密码，editor / 任意密码" />
+          <Typography.Paragraph className={styles.heroDesc}>{t('page.login.heroDesc')}</Typography.Paragraph>
+          <Alert type="info" showIcon message={t('page.login.demoTitle')} description={t('page.login.demoDesc')} />
         </div>
 
         <Card variant="borderless" className={styles.loginCard}>
-          <Space orientation="vertical" size={20} style={{ display: 'flex' }}>
+          <Space direction="vertical" size={20} style={{ display: 'flex' }}>
             <div>
-              <Typography.Title level={3}>登录系统</Typography.Title>
-              <Typography.Text type="secondary">输入演示账号后进入后台首页。</Typography.Text>
+              <Typography.Title level={3}>{t('page.login.formTitle')}</Typography.Title>
+              <Typography.Text type="secondary">{t('page.login.formSubtitle')}</Typography.Text>
             </div>
 
             <Form<LoginFormValues>
@@ -48,14 +53,22 @@ const LoginPage = () => {
               initialValues={{ username: 'admin', password: '123456' }}
               onFinish={handleFinish}
             >
-              <Form.Item label="账号" name="username" rules={[{ required: true, message: '请输入账号' }]}>
-                <Input prefix={<UserOutlined />} placeholder="请输入账号" />
+              <Form.Item
+                label={t('page.login.username')}
+                name="username"
+                rules={[{ required: true, message: t('page.login.usernameRequired') }]}
+              >
+                <Input prefix={<UserOutlined />} placeholder={t('page.login.usernamePlaceholder')} />
               </Form.Item>
-              <Form.Item label="密码" name="password" rules={[{ required: true, message: '请输入密码' }]}>
-                <Input.Password prefix={<LockOutlined />} placeholder="请输入密码" />
+              <Form.Item
+                label={t('page.login.password')}
+                name="password"
+                rules={[{ required: true, message: t('page.login.passwordRequired') }]}
+              >
+                <Input.Password prefix={<LockOutlined />} placeholder={t('page.login.passwordPlaceholder')} />
               </Form.Item>
               <Button type="primary" htmlType="submit" loading={loading} block size="large">
-                登录
+                {t('page.login.submit')}
               </Button>
             </Form>
           </Space>

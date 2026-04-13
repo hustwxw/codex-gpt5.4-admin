@@ -18,14 +18,14 @@ const canUseDOM = typeof window !== 'undefined';
 const mockUsers: Record<string, CurrentUser> = {
   admin: {
     id: '1',
-    name: '系统管理员',
+    name: 'Alex Chen',
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Admin',
     roles: ['admin'],
     permissions: ['system:view', 'user:view', 'role:view'],
   },
   editor: {
     id: '2',
-    name: '内容运营',
+    name: 'Mia Wang',
     avatar: 'https://api.dicebear.com/9.x/initials/svg?seed=Editor',
     roles: ['editor'],
     permissions: ['user:view'],

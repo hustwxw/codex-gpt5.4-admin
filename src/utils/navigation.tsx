@@ -37,17 +37,15 @@ export const flattenRoutes = (nodes: AppRouteMeta[], parentPath?: string): FlatR
 export const flatRouteList = flattenRoutes(navigationTree);
 export const routeMetaMap = new Map(flatRouteList.map((route) => [route.path, route]));
 
-export const buildMenuItems = (nodes: AppRouteMeta[]): MenuProps['items'] =>
+export const buildMenuItems = (nodes: AppRouteMeta[], t: (id: string) => string): MenuProps['items'] =>
   nodes
     .filter((node) => !node.hideInMenu)
     .map((node) => ({
       key: node.path,
       icon: node.icon ? iconMap[node.icon] : undefined,
-      label: node.title,
-      children: node.children ? buildMenuItems(node.children) : undefined,
+      label: t(node.titleKey),
+      children: node.children ? buildMenuItems(node.children, t) : undefined,
     }));
-
-export const menuItems = buildMenuItems(navigationTree);
 
 export const findRouteChain = (pathname: string, nodes = navigationTree): AppRouteMeta[] => {
   for (const node of nodes) {

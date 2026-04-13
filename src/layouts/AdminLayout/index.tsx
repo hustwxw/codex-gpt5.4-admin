@@ -5,18 +5,21 @@ import {
   MenuUnfoldOutlined,
   ReloadOutlined,
 } from '@ant-design/icons';
+import { history, Outlet, useLocation, useModel } from '@umijs/max';
 import { Avatar, Breadcrumb, Button, Dropdown, Layout, Menu, Space, Spin, Tabs, Tooltip, theme } from 'antd';
 import type { TabsProps } from 'antd';
 import classNames from 'classnames';
-import { history, Outlet, useLocation, useModel } from '@umijs/max';
 import { useEffect, useMemo, useState } from 'react';
+import LocaleSwitch from '@/components/LocaleSwitch';
+import navigationTree from '@/constants/navigation';
+import { useAppIntl } from '@/locales';
 import { logout } from '@/services/auth';
-import { findAncestorMenuKeys, findRouteChain, menuItems, routeMetaMap } from '@/utils/navigation';
+import { buildMenuItems, findAncestorMenuKeys, findRouteChain, routeMetaMap } from '@/utils/navigation';
 import styles from './index.module.less';
 
 interface LayoutTabPane {
   key: string;
-  title: string;
+  titleKey: string;
   closable: boolean;
 }
 
@@ -32,7 +35,7 @@ const createDefaultTabs = (): LayoutTabsState => ({
   items: [
     {
       key: '/dashboard',
-      title: '工作台',
+      titleKey: 'menu.dashboard',
       closable: false,
     },
   ],
@@ -50,13 +53,20 @@ const getPersistedTabs = (): LayoutTabsState => {
   }
 
   try {
-    const parsed = JSON.parse(raw) as LayoutTabsState;
+    const parsed = JSON.parse(raw) as Partial<LayoutTabsState>;
 
-    if (!Array.isArray(parsed.items) || !parsed.items.length) {
+    if (!Array.isArray(parsed.items) || !parsed.items.length || typeof parsed.activeKey !== 'string') {
       return createDefaultTabs();
     }
 
-    return parsed;
+    return {
+      activeKey: parsed.activeKey,
+      items: parsed.items.map((item) => ({
+        key: item.key ?? '/dashboard',
+        titleKey: item.titleKey ?? routeMetaMap.get(item.key ?? '')?.titleKey ?? 'menu.dashboard',
+        closable: item.closable ?? item.key !== '/dashboard',
+      })),
+    };
   } catch {
     return createDefaultTabs();
   }
@@ -66,24 +76,27 @@ const AdminLayout = () => {
   const location = useLocation();
   const { initialState, refresh } = useModel('@@initialState');
   const { token } = theme.useToken();
+  const { t } = useAppIntl();
   const currentUser = initialState?.currentUser;
   const [collapsed, setCollapsed] = useState(false);
   const [openKeys, setOpenKeys] = useState<string[]>(findAncestorMenuKeys(location.pathname));
   const [tabs, setTabs] = useState<LayoutTabsState>(getPersistedTabs);
 
+  const menuItems = useMemo(() => buildMenuItems(navigationTree, t), [t]);
+
   const breadcrumbItems = useMemo(
-    () => findRouteChain(location.pathname).map((item) => ({ title: item.title })),
-    [location.pathname],
+    () => findRouteChain(location.pathname).map((item) => ({ title: t(item.titleKey) })),
+    [location.pathname, t],
   );
 
   const tabItems = useMemo<TabsProps['items']>(
     () =>
       tabs.items.map((item) => ({
         key: item.key,
-        label: item.title,
+        label: t(item.titleKey),
         closable: item.closable,
       })),
-    [tabs.items],
+    [tabs.items, t],
   );
 
   useEffect(() => {
@@ -106,7 +119,7 @@ const AdminLayout = () => {
         ? prev.items
         : prev.items.concat({
             key: location.pathname,
-            title: routeMeta.title,
+            titleKey: routeMeta.titleKey,
             closable: routeMeta.tabClosable !== false,
           });
 
@@ -154,7 +167,7 @@ const AdminLayout = () => {
           {!collapsed && (
             <div>
               <div className={styles.brandTitle}>Frame Admin</div>
-              <div className={styles.brandDesc}>Umi 4 Starter</div>
+              <div className={styles.brandDesc}>{t('layout.brandDesc')}</div>
             </div>
           )}
         </div>
@@ -183,10 +196,11 @@ const AdminLayout = () => {
           </Space>
 
           <Space size={12}>
-            <Tooltip title="刷新当前用户状态">
+            <LocaleSwitch size="small" />
+            <Tooltip title={t('layout.refreshUser')}>
               <Button type="text" icon={<ReloadOutlined />} onClick={() => refresh()} />
             </Tooltip>
-            <Tooltip title="通知中心">
+            <Tooltip title={t('layout.notifications')}>
               <Button type="text" icon={<BellOutlined />} />
             </Tooltip>
             <Dropdown
@@ -194,7 +208,7 @@ const AdminLayout = () => {
                 items: [
                   {
                     key: 'logout',
-                    label: '退出登录',
+                    label: t('layout.logout'),
                     icon: <LogoutOutlined />,
                     onClick: handleLogout,
                   },
@@ -208,7 +222,7 @@ const AdminLayout = () => {
                 <div className={styles.userText}>
                   <div className={styles.userName}>{currentUser.name}</div>
                   <div className={styles.userRole}>
-                    {currentUser.roles.join(' / ') || initialState?.settings.appName}
+                    {currentUser.roles.map((role) => t(`page.users.role.${role}`)).join(' / ') || initialState?.settings.appName}
                   </div>
                 </div>
               </Space>
