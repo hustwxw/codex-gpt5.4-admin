@@ -1,0 +1,32 @@
+{
+  "name": "frame-admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Umi 4 + Ant Design 6 + dva multi-tab admin starter",
+  "scripts": {
+    "dev": "max dev",
+    "build": "max build",
+    "start": "max dev",
+    "preview": "max preview",
+    "typecheck": "max setup && tsc --project ./src/.umi/tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.1.0",
+    "@umijs/max": "^4.6.0",
+    "antd": "^6.0.0",
+    "classnames": "^2.5.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-redux": "^9.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

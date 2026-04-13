@@ -1,0 +1,10 @@
+/node_modules*
+.umi
+src/.umi
+/.npm-cache
+.umi-production
+dist
+.tmp
+.DS_Store
+coverage
+*.log
