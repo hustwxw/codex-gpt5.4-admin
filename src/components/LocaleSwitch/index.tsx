@@ -17,7 +17,7 @@ const LocaleSwitch = ({ size = 'middle', variant = 'outlined' }: LocaleSwitchPro
       value={locale}
       options={localeOptions}
       suffixIcon={<GlobalOutlined />}
-      style={{ width: 132 }}
+      style={{ width: 144 }}
       onChange={(value) => setLocale(value)}
     />
   );

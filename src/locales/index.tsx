@@ -1,12 +1,14 @@
 import { ConfigProvider } from 'antd';
 import enUS from 'antd/locale/en_US';
 import zhCN from 'antd/locale/zh_CN';
+import zhTW from 'antd/locale/zh_TW';
 import type { ReactNode } from 'react';
 import { createContext, useContext, useEffect, useState } from 'react';
 import enUSMessages from './en-US';
 import zhCNMessages from './zh-CN';
+import zhTWMessages from './zh-TW';
 
-export type AppLocale = 'zh-CN' | 'en-US';
+export type AppLocale = 'zh-CN' | 'zh-TW' | 'en-US';
 
 type MessageValues = Record<string, string | number>;
 
@@ -20,17 +22,20 @@ const LOCALE_STORAGE_KEY = 'frame_admin_locale';
 
 const messages = {
   'zh-CN': zhCNMessages,
+  'zh-TW': zhTWMessages,
   'en-US': enUSMessages,
 } as const;
 
 const antdLocales = {
   'zh-CN': zhCN,
+  'zh-TW': zhTW,
   'en-US': enUS,
 } as const;
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-const isLocale = (value: string | null): value is AppLocale => value === 'zh-CN' || value === 'en-US';
+const isLocale = (value: string | null): value is AppLocale =>
+  value === 'zh-CN' || value === 'zh-TW' || value === 'en-US';
 
 const getInitialLocale = (): AppLocale => {
   if (typeof window === 'undefined') {
@@ -45,7 +50,15 @@ const getInitialLocale = (): AppLocale => {
 
   const browserLocale = window.navigator.language.toLowerCase();
 
-  return browserLocale.startsWith('en') ? 'en-US' : 'zh-CN';
+  if (browserLocale.startsWith('en')) {
+    return 'en-US';
+  }
+
+  if (browserLocale.startsWith('zh-tw') || browserLocale.startsWith('zh-hk') || browserLocale.startsWith('zh-mo')) {
+    return 'zh-TW';
+  }
+
+  return 'zh-CN';
 };
 
 const formatMessage = (template: string, values?: MessageValues) => {
@@ -96,8 +109,12 @@ export const useAppIntl = () => {
 
 export const localeOptions: { label: string; value: AppLocale }[] = [
   {
-    label: '中文',
+    label: '简体中文',
     value: 'zh-CN',
+  },
+  {
+    label: '繁體中文',
+    value: 'zh-TW',
   },
   {
     label: 'English',
