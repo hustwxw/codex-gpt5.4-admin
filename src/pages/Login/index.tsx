@@ -21,7 +21,11 @@ const LoginPage = () => {
     try {
       await login(values);
       const params = new URLSearchParams(window.location.search);
-      const redirect = params.get('redirect') || '/dashboard';
+      let redirect = params.get('redirect') || '/dashboard';
+      // 白名单校验：只允许站内跳转
+      if (!redirect.startsWith('/')) {
+        redirect = '/dashboard';
+      }
       window.location.replace(redirect);
     } finally {
       setLoading(false);

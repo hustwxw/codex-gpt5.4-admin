@@ -137,7 +137,7 @@ const BaseCrud = <TRecord extends object, TSearch extends object, TFormValues ex
   };
 
   useEffect(() => {
-    searchForm.setFieldsValue((initialSearchValues ?? {}) as never);
+    searchForm.setFieldsValue(initialSearchValues as TSearch);
     void loadData(initialSearchValues ?? {});
   }, []);
 
@@ -145,7 +145,7 @@ const BaseCrud = <TRecord extends object, TSearch extends object, TFormValues ex
     setMode('create');
     setEditingRecord(undefined);
     modalForm.resetFields();
-    modalForm.setFieldsValue((initialFormValues ?? {}) as TFormValues);
+    modalForm.setFieldsValue(initialFormValues as TFormValues);
     setModalOpen(true);
   };
 
@@ -165,9 +165,8 @@ const BaseCrud = <TRecord extends object, TSearch extends object, TFormValues ex
 
   const handleReset = async () => {
     searchForm.resetFields();
-    const nextValues = (initialSearchValues ?? {}) as Partial<TSearch>;
-    searchForm.setFieldsValue(nextValues as never);
-    searchValuesRef.current = nextValues;
+const nextValues = (initialSearchValues ?? {}) as Partial<TSearch>;
+    searchForm.setFieldsValue(nextValues as TSearch);
     await loadData(nextValues);
   };
 

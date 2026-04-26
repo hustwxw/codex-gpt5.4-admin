@@ -15,6 +15,14 @@ const TOKEN_KEY = 'frame_admin_token';
 const USER_KEY = 'frame_admin_user';
 const canUseDOM = typeof window !== 'undefined';
 
+/**
+ * 认证服务 - MOCK 数据
+ *
+ * ⚠️ 注意：此文件仅用于本地开发演示！
+ * 生产环境请替换为真实的 API 调用和后端认证服务。
+ */
+
+// MOCK 用户数据（密码验证在 mock 层面跳过，仅用于演示）
 const mockUsers: Record<string, CurrentUser> = {
   admin: {
     id: '1',
