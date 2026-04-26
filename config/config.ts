@@ -12,5 +12,4 @@ export default defineConfig({
   },
   routes,
   fastRefresh: true,
-  npmClient: 'npm',
 });

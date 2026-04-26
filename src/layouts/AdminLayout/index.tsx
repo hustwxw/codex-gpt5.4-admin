@@ -30,6 +30,19 @@ interface LayoutTabsState {
 
 const STORAGE_KEY = 'frame_admin_tabs';
 
+/** 关闭 Tab 时获取回退的 Tab */
+const getTabFallback = (
+  items: LayoutTabPane[],
+  currentKey: string,
+): LayoutTabPane => {
+  const currentIndex = items.findIndex((item) => item.key === currentKey);
+  return (
+    items[currentIndex - 1] ??
+    items[currentIndex] ??
+    items[0] ?? { key: '/dashboard', titleKey: 'menu.dashboard', closable: false }
+  );
+};
+
 const createDefaultTabs = (): LayoutTabsState => ({
   activeKey: '/dashboard',
   items: [
@@ -81,6 +94,8 @@ const AdminLayout = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [openKeys, setOpenKeys] = useState<string[]>(findAncestorMenuKeys(location.pathname));
   const [tabs, setTabs] = useState<LayoutTabsState>(getPersistedTabs);
+  // 标记初始状态是否已解析，避免异步加载期间内容闪烁
+  const [isReady, setIsReady] = useState(false);
 
   const menuItems = useMemo(() => buildMenuItems(navigationTree, t), [t]);
 
@@ -99,12 +114,19 @@ const AdminLayout = () => {
     [tabs.items, t],
   );
 
+  // 等待 initialState 解析完成
   useEffect(() => {
-    if (!currentUser) {
+    if (initialState !== undefined) {
+      setIsReady(true);
+    }
+  }, [initialState]);
+
+  useEffect(() => {
+    if (isReady && !currentUser) {
       const redirect = encodeURIComponent(window.location.pathname);
       history.replace(`/login?redirect=${redirect}`);
     }
-  }, [currentUser]);
+  }, [isReady, currentUser]);
 
   useEffect(() => {
     const routeMeta = routeMetaMap.get(location.pathname);
@@ -144,7 +166,8 @@ const AdminLayout = () => {
     history.replace('/login');
   };
 
-  if (!currentUser) {
+// 初始状态未解析或无用户时显示 loading
+  if (!isReady || !currentUser) {
     return (
       <div style={{ display: 'grid', placeItems: 'center', minHeight: '100vh', background: '#f3f6fb' }}>
         <Spin size="large" />
@@ -247,16 +270,14 @@ const AdminLayout = () => {
 
               setTabs((prev) => {
                 const currentKey = String(targetKey);
-                const currentIndex = prev.items.findIndex((item) => item.key === currentKey);
-                const currentTab = prev.items[currentIndex];
+                const currentTab = prev.items.find((item) => item.key === currentKey);
 
                 if (!currentTab || !currentTab.closable) {
                   return prev;
                 }
 
                 const nextItems = prev.items.filter((item) => item.key !== currentKey);
-                const fallback =
-                  nextItems[currentIndex - 1] ?? nextItems[currentIndex] ?? nextItems[0] ?? createDefaultTabs().items[0];
+                const fallback = getTabFallback(nextItems, currentKey);
 
                 const nextState = {
                   activeKey: prev.activeKey === currentKey ? fallback.key : prev.activeKey,
